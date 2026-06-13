@@ -98,6 +98,83 @@ IM10: Installing Suricata on pfSense
 
 IM11: Suricata Dashboard After Installation
 
+### Part 6: Configuring Suricata
+
+Now that Suricata is installed, I need to configure it. 
+1. **ENABLING LAN INTERFACE FOR SURICATA.** First, I had to enable the right interface for Suricata so that it knows which interface to generate alerts from. Since I was attacking from Kali Linux in the ATTACK-LAN interface, I needed to see alerts happening from the LAN interface. To do this, while I'm still on the main page for Suricata, I clicked the interfaces tab, then clicked the + symbol to add an interface. I selected LAN, gave it a description, and enabled it (IM12).
+2. **DISABLING IPS MODE.** The reason for disabling IPS mode is that I mainly wanted to learn detection before blocking, so I didn't want any of the attack attempts to be blocked, as I wanted to inspect the alerts coming in.
+Once that was complete, I went back to the main Suricata page and saw that the LAN interface within Suricata was up, but not started yet (because I haven't configured any rules), and blocking mode was disabled (IM13).
+
+<img width="947" height="239" alt="Screenshot 2026-06-10 095529" src="https://github.com/user-attachments/assets/fa3904bb-d30d-4b98-b13c-e58acb7b33b3" />
+
+IM12: Enabling LAN Interface in Suricata
+
+<img width="948" height="134" alt="Screenshot 2026-06-10 095736" src="https://github.com/user-attachments/assets/892a5bf1-3dfb-4254-9387-15d80270846a" />
+
+IM13: Suricata with LAN Interface ready to Generate Alerts
+
+### Part 7: Configuring Rule Feeds
+
+Even though Suricata was installed and now configured, I needed to give it rules so it knows what to alert to and what to block. As of right now, Suricata has no idea what to block because it hasn't been told so yet. This is why we need to configure rules within Suricata so it can know what to alert and block. To add the rules, I went to the Global Settings within Suricata and selected "Install Emerging Threats Open Rules (IM14)." This is a set of rules and feeds that will be used within Suricata, so it knows what to alert and block. I saved it and then downloaded the rules onto Suricata from the Updates section (IM15). To confirm, I went to my LAN interface for Suricata and clicked the edit icon, then went to the categories tab, and I saw the set of rules that were downloaded. The last thing to do was to turn on the Suricata IDS/IPS so that it could now log and inspect traffic (IM16).
+
+<img width="950" height="269" alt="Screenshot 2026-06-10 100002" src="https://github.com/user-attachments/assets/eb77159a-da8e-4944-a300-7c1bfd9433fc" />
+
+IM14: Rule Feed to be Used for Suricata
+
+<img width="886" height="281" alt="Screenshot 2026-06-10 100116" src="https://github.com/user-attachments/assets/a8197c5b-4453-4beb-8869-3f615d24508f" />
+
+IM15: Rule feed Downloaded for Suricata
+
+<img width="952" height="171" alt="Screenshot 2026-06-10 100249" src="https://github.com/user-attachments/assets/120c63a8-5083-4039-afea-1ebb2f8525dd" />
+
+IM16: Suricata Configured with Rules and Started
+
+### Part 8: Enabling Logging
+
+This step was mainly so that for future projects, for example, SIEM integration, I could route these logs to a SIEM. To do this, I went back to Services → Suricata → Interfaces and clicked edit to go into the LAN settings. I enabled the option "Send Alerts to System Log" so that the pfSense system would log any alerts (IM17). I also enabled EVE JSON logs as well, which could be used in the future (IM18). 
+
+<img width="794" height="95" alt="Screenshot 2026-06-10 100713" src="https://github.com/user-attachments/assets/6bb612bc-8117-4aa7-8109-9e7cc6564792" />
+<img width="805" height="69" alt="Screenshot 2026-06-10 100737" src="https://github.com/user-attachments/assets/a66fe33c-ff18-4463-92c7-915aeba5c33a" />
+
+IM17&18: Enabling Logging in Suricata
+
+### Part 9: Generating Traffic & Generating Alerts 
+
+Now I can start working with the IDS and generate some alerts. First, I opened the alerts page in Suricata by going to Services → Suricata → Alerts. The four main types of traffic I was going to generate were ICMP (with a ping scan) and three different Nmap scans (basic, service detection, and aggressive scan). 
+
+1. **SCANS THAT DIDN'T WORK.** The only traffic that didn't trigger any alerts on Suricata was the basic Nmap scan. This is normal as not all kinds of traffic are picked up by IDS's all the time.
+2. **ICMP PING SCAN.** I performed a basic ping scan from Kali Linux to my Windows Server VM. This basic ping scan generated a basic ICMP alert, with the source IP being Kali Linux, and the destination IP being the Windows Server (IM19).
+3. **NMAP SERVICE DETECTION SCAN.** This Nmap scan performs service detection to see the service that the port is running and what version that service is (IM20). The syntax for this scan is "nmap -sV <IP-Address>." After running the scan, an alert with the same timestamp as the scan appeared in Suricata. It was classified as a TCP alert with the source IP coming from Kali and the destination IP being the Windows Server (IM21).
+4. **NMAP AGGRESSIVE SCAN.** This Nmap scan performs the same functions as the service detection scan, but also includes OS detection and script scanning as well. This scan takes a little more time, and its syntax is "nmap -A <IP-Address> (IM22)." After running the scan, an alert with the same timestamp as the scan appeared in Suricata. It was classified as a TCP alert as well, with the source IP coming from Kali and the destination IP being the Windows Server (IM23).
+
+<img width="931" height="92" alt="Screenshot 2026-06-10 103244" src="https://github.com/user-attachments/assets/a8c54f00-3276-41e3-8887-f95587ea96de" />
+
+IM19: ICMP Ping Scan Alert in Suricata
+
+<img width="924" height="426" alt="Screenshot 2026-06-10 102148" src="https://github.com/user-attachments/assets/4ad8cbdd-87a1-48f4-a446-4dbeb73111dd" />
+<img width="922" height="80" alt="Screenshot 2026-06-10 102319" src="https://github.com/user-attachments/assets/78feecc4-bec1-4434-b46d-8a0744aa79b8" />
+
+IM20&21: Nmap Service Detection Scan with TCP Alert in Suricata
+
+<img width="935" height="840" alt="Screenshot 2026-06-10 102335" src="https://github.com/user-attachments/assets/de7a32bd-8949-4fc8-bb72-06d32a0a18d3" />
+<img width="922" height="83" alt="Screenshot 2026-06-10 102400" src="https://github.com/user-attachments/assets/69a8ac51-b9eb-4810-bc41-7c24e0b685ed" />
+
+IM22&23: Nmap Aggressive Scan with TCP Alert in Suricata
+
+## Conclusion
+
+## Conclusion
+
+This lab was successful in demonstrating the foundational concepts of network segmentation, intrusion detection, and intrusion prevention through the deployment of pfSense and Suricata within a virtualized homelab environment. Throughout the project, key network security components were configured, including multiple pfSense interfaces, separate LAN and ATTACK-LAN networks, DHCP services, and firewall routing. These configurations provided a practical understanding of how network segmentation can be used to isolate systems, control traffic flow, and improve overall security visibility.
+
+In addition to building the network infrastructure, this project provided hands-on experience with deploying and configuring Suricata as both an Intrusion Detection System (IDS) and Intrusion Prevention System (IPS). Emerging Threats Open rule sets were installed and updated, logging and alerting capabilities were enabled, and network traffic was monitored in real time. This demonstrated how security monitoring tools can identify suspicious activity and provide valuable visibility into network communications.
+
+The traffic analysis portion of the lab introduced practical security operations concepts by generating reconnaissance traffic from a Kali Linux attacker machine using tools such as Ping and Nmap. Suricata successfully detected and logged multiple alerts related to scanning activity, protocol anomalies, and malformed requests. Reviewing and analyzing these alerts provided experience in investigating security events and understanding how detection signatures are used to identify potentially malicious behavior.
+
+Overall, this project strengthened my understanding of firewall administration, network segmentation, IDS/IPS deployment, threat detection, and security monitoring. It provided valuable experience designing and securing a segmented network while demonstrating how layered security controls can be used to detect, analyze, and potentially prevent malicious activity. The skills gained from this lab establish a strong foundation for future projects involving advanced threat hunting, security monitoring, network defense, and Security Operations Center (SOC) workflows.
+
+
+
 
 
 
