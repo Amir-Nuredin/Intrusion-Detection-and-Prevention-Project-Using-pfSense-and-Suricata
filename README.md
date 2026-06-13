@@ -34,7 +34,7 @@ This project provided hands-on experience with the following networking, cyberse
 Below are screenshots of my lab Architecture before and after this week's lab/project (IM1&2). This week, I was back in my main homelab environment, and I didn't install any new hardware or VMs, but I did add the Suricata IDS/IPS on pfSense, and put my Kali Linux VM on a different LAN
 
 <img width="1536" height="1024" alt="image" src="https://github.com/user-attachments/assets/6344b669-4fab-416b-ae94-27c95d2a612f" />
-<img width="1536" height="1024" alt="image" src="https://github.com/user-attachments/assets/29180229-0e02-42cd-b612-f78d4c8f9878" />
+<img width="1536" height="1024" alt="image" src="https://github.com/user-attachments/assets/7c76f69a-81c5-436d-8710-f1a07ba2bbf8" />
 
 IM1&2: Current Lab Environment/Architecture Before and After this Week's Lab/Project
 
@@ -42,9 +42,9 @@ IM1&2: Current Lab Environment/Architecture Before and After this Week's Lab/Pro
 
 ### Part 1: Creating ATTACK-LAN Network
 
-Before starting any kind of work with Suricata, I needed to separate my Kali Linux VM into a different LAN network. This is because when I eventually get to working with Suricata, if all my VMs are on the same subnet, then any kind of attack/activity between them won't be picked up by the IDS and won't be logged. So I needed to put Kali Linux (my attacker machine) on its own LAN so Suricata could create alerts for any activity coming from Kali. 
+Before starting any work with Suricata, I needed to isolate my Kali Linux VM on a separate LAN. This is because when I eventually get to working with Suricata, if all my VMs are on the same subnet, then any kind of attack/activity between them won't be picked up by the IDS and won't be logged. So I needed to put Kali Linux (my attacker machine) on its own LAN so Suricata could create alerts for any activity coming from Kali. 
 1. **ADDING NEW INTERFACE IN PFSENSE.** First, I needed to create a new interface in pfSense. I already had two, one for the WAN and internet connection, and a LAN interface connectivity between VMs. I created a third one called ATTACK-LAN and enabled it (IM3).
-2. **CONFIGURING NEW INTERFACE IN WEB GUI.** Now I needed to go to the Web GUI to fully configure the ATTACK-LAN interface. I went to the web GUI and went to Interfaces, then Assignments. The third interface was there, but I needed to rename it (ATTACK-LAN) and configure its IP address. I gave it the IP of 10.10.20.1/24. I then saved and applied the changes (IM4).
+2. **CONFIGURING NEW INTERFACE IN WEB GUI.** Now I needed to go to the Web GUI to configure the ATTACK-LAN interface fully. I went to the web GUI and went to Interfaces, then Assignments. The third interface was there, but I needed to rename it (ATTACK-LAN) and configure its IP address. I gave it the IP of 10.10.20.1/24. I then saved and applied the changes (IM4).
 
 <img width="547" height="284" alt="image" src="https://github.com/user-attachments/assets/015ed04d-e5e5-4fd0-ad6c-c87676c92cde" />
 
